@@ -1,0 +1,25 @@
+# Secondary classifier (SGIE): vehicle colour. Runs ONLY on objects produced by gie-id 1
+# (the primary detector) and ONLY on class 0 (= "Car" in resnet10/TrafficCamNet label files).
+[property]
+gpu-id=0
+net-scale-factor=1
+model-file=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/resnet18.caffemodel
+proto-file=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/resnet18.prototxt
+model-engine-file=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/resnet18.caffemodel_b16_gpu0_int8.engine
+mean-file=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/mean.ppm
+labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/labels.txt
+int8-calib-file=/opt/nvidia/deepstream/deepstream/samples/models/Secondary_CarColor/cal_trt.bin
+force-implicit-batch-dim=1
+batch-size=16
+network-mode=1
+input-object-min-width=64
+input-object-min-height=64
+model-color-format=1
+process-mode=2
+gie-unique-id=2
+operate-on-gie-id=1
+operate-on-class-ids=0
+is-classifier=1
+output-blob-names=predictions/Softmax
+classifier-async-mode=1
+classifier-threshold=0.51

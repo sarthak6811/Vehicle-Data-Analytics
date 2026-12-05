@@ -1,0 +1,16 @@
+# Minimal MediaMTX config. Any path can be published to / read from (no auth) -- LOCAL DEV ONLY.
+logLevel: info
+
+rtsp: yes
+rtspAddress: :8554
+
+hls: yes
+hlsAddress: :8888
+hlsAlwaysRemux: yes        # keep HLS segments ready even before a viewer connects
+hlsVariant: lowLatency
+
+webrtc: yes
+webrtcAddress: :8889
+
+paths:
+  all_others:               # "traffic" (raw) and "annotated" (DeepStream output) both land here

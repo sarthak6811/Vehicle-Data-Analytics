@@ -1,0 +1,63 @@
+# Starts MediaMTX, PostgreSQL and the REST API.
+# DeepStream is run separately (host or NVIDIA DeepStream container) because it needs the GPU.
+#   docker compose up -d                       -> mediamtx + postgres + api
+#   docker compose --profile publisher up -d   -> also loops videos/traffic.mp4 into rtsp://localhost:8554/traffic
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.9.3
+    container_name: va-mediamtx
+    ports:
+      - "8554:8554"   # RTSP
+      - "8888:8888"   # HLS
+      - "8889:8889"   # WebRTC
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: va-postgres
+    environment:
+      POSTGRES_USER: vision
+      POSTGRES_PASSWORD: vision
+      POSTGRES_DB: vehicle_analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vision -d vehicle_analytics"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    container_name: va-api
+    environment:
+      DATABASE_URL: postgresql://vision:vision@postgres:5432/vehicle_analytics
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  publisher:
+    profiles: ["publisher"]
+    image: linuxserver/ffmpeg:latest
+    container_name: va-publisher
+    depends_on: [mediamtx]
+    volumes:
+      - ./videos:/videos:ro
+    entrypoint: ["ffmpeg"]
+    command: >
+      -re -stream_loop -1 -i /videos/traffic.mp4
+      -an -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -g 30
+      -f rtsp -rtsp_transport tcp rtsp://mediamtx:8554/traffic
+    restart: unless-stopped
+
+volumes:
+  pgdata:

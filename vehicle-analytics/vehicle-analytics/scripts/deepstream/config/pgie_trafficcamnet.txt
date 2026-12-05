@@ -1,0 +1,28 @@
+# Alternative primary detector: NVIDIA TAO TrafficCamNet (classes: car, bicycle, person, roadsign).
+# Download the model from NGC into ../models/trafficcamnet/ (see README) and pass
+#   --pgie config/pgie_trafficcamnet.txt
+# The key/file names below are for the .etlt release; for the ONNX release replace the
+# tlt-* lines with:  onnx-file=<path>.onnx  and remove uff-input-blob-name.
+[property]
+gpu-id=0
+net-scale-factor=0.00392156862745098
+tlt-model-key=tlt_encode
+tlt-encoded-model=../models/trafficcamnet/resnet18_trafficcamnet_pruned.etlt
+labelfile-path=../models/trafficcamnet/labels.txt
+int8-calib-file=../models/trafficcamnet/trafficnet_int8.txt
+input-dims=3;544;960;0
+uff-input-blob-name=input_1
+batch-size=1
+network-mode=1
+process-mode=1
+model-color-format=0
+num-detected-classes=4
+interval=0
+gie-unique-id=1
+output-blob-names=output_cov/Sigmoid;output_bbox/BiasAdd
+cluster-mode=2
+
+[class-attrs-all]
+pre-cluster-threshold=0.3
+eps=0.2
+group-threshold=1
